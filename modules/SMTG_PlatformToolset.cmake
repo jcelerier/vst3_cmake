@@ -36,6 +36,7 @@ macro(smtg_setup_platform_toolset)
 
     #------------
     if(UNIX)
+        add_compile_options(-Wno-non-virtual-dtor)
         if(XCODE)
             set(CMAKE_XCODE_ATTRIBUTE_CLANG_CXX_LANGUAGE_STANDARD "c++17") # Support c++14
             set(CMAKE_XCODE_ATTRIBUTE_CLANG_CXX_LIBRARY "libc++")
