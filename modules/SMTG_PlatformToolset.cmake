@@ -19,7 +19,7 @@ macro(smtg_setup_platform_toolset)
 
     #------------
     option(SMTG_ENABLE_ADDRESS_SANITIZER "Enable Address Sanitizer" OFF)
-       
+
     if(SMTG_LINUX)
         if(SMTG_ENABLE_ADDRESS_SANITIZER)
             set(CMAKE_CONFIGURATION_TYPES "${CMAKE_CONFIGURATION_TYPES};ASan")
@@ -39,9 +39,11 @@ macro(smtg_setup_platform_toolset)
 
     #------------
     if(UNIX)
+        add_compile_options(-Wno-non-virtual-dtor)
         if(XCODE)
+            set(CMAKE_XCODE_ATTRIBUTE_CLANG_CXX_LANGUAGE_STANDARD "c++17")
             set(CMAKE_XCODE_ATTRIBUTE_CLANG_CXX_LIBRARY "libc++")
-            add_compile_options(-Winconsistent-missing-override) # Suggest override when missing 
+            add_compile_options(-Winconsistent-missing-override) # Suggest override when missing
             add_compile_options(-Werror=return-type)
             add_compile_options(-ffast-math -ffp-contract=fast)
             if(SMTG_ENABLE_ADDRESS_SANITIZER)
@@ -53,6 +55,7 @@ macro(smtg_setup_platform_toolset)
             if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
                 add_compile_options(-Wsuggest-override)     # Suggest override when missing
             endif()
+            set(CMAKE_CXX_STANDARD 17)
             if(SMTG_MAC)
                 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
                 link_libraries(c++)
@@ -62,12 +65,13 @@ macro(smtg_setup_platform_toolset)
                     set(CMAKE_ANDROID_STL_TYPE c++_static)
                     link_libraries(dl)
                  else()
-                    link_libraries(stdc++fs pthread dl)
+                    link_libraries(pthread dl)
                 endif(ANDROID)
             endif(SMTG_MAC)
         endif(XCODE)
     #------------
     elseif(SMTG_WIN)
+        set(CMAKE_CXX_STANDARD 17)
         if(MINGW)
             set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-multichar")
             set(common_linker_flags "-Wl,--no-undefined")
