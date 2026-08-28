@@ -39,6 +39,8 @@ macro(smtg_setup_platform_toolset)
 
     #------------
     if(UNIX)
+        # VST3 interfaces are COM-style: they intentionally have no virtual destructor
+        add_compile_options(-Wno-non-virtual-dtor)
         if(XCODE)
             set(CMAKE_XCODE_ATTRIBUTE_CLANG_CXX_LIBRARY "libc++")
             add_compile_options(-Winconsistent-missing-override) # Suggest override when missing 
@@ -61,7 +63,13 @@ macro(smtg_setup_platform_toolset)
                     set(CMAKE_ANDROID_STL_TYPE c++_static)
                     link_libraries(dl)
                  else()
-                    link_libraries(stdc++fs pthread dl)
+                    # libstdc++ >= 9 and libc++ do not have a separate
+                    # filesystem library anymore; only link it if it exists.
+                    find_library(STDCPPFS_LIBRARY NAMES stdc++fs)
+                    if(STDCPPFS_LIBRARY)
+                        link_libraries(${STDCPPFS_LIBRARY})
+                    endif()
+                    link_libraries(pthread ${CMAKE_DL_LIBS})
                 endif(ANDROID)
             endif(SMTG_MAC)
         endif(XCODE)
